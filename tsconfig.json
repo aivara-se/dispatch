@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "types": ["bun"]
   },
-  "include": ["cli/**/*.ts"]
+  "include": ["cli/**/*.ts", "web/src/lib/age.ts"]
 }

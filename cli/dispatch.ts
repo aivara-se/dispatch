@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { age } from "../web/src/lib/age";
 
 type JobCard = {
   flow: string;
@@ -78,19 +79,6 @@ async function read<T>(path: string): Promise<T> {
   } catch {
     return fail("dispatch: bad reply", 2);
   }
-}
-
-function age(cause: string): string {
-  const seconds = Math.max(
-    0,
-    Math.floor((Date.now() - Date.parse(cause)) / 1000),
-  );
-  if (seconds >= 86400)
-    return `${Math.floor(seconds / 86400)}d ${Math.floor((seconds % 86400) / 3600)}h`;
-  if (seconds >= 3600)
-    return `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}m`;
-  if (seconds >= 60) return `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
-  return `${seconds}s`;
 }
 
 function flag(args: string[], name: string): string | undefined {

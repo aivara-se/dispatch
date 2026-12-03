@@ -154,6 +154,35 @@ test("show --json prints the API object", async () => {
   expect(job.tasks[0].actions[0].output).toBe("reviewed");
 });
 
+test("jobs pads the minutes of an hour-old card", async () => {
+  const padded = join(tmpdir(), `dispatch-padded-${process.pid}.sock`);
+  rmSync(padded, { force: true });
+  const past = new Date(Date.now() - 65 * 60_000).toISOString();
+  const only = Bun.serve({
+    unix: padded,
+    fetch(request) {
+      const path = new URL(request.url).pathname;
+      if (path === "/v1/flows") {
+        return Response.json({ flows: [{ name: "review", jobs: 1 }] });
+      }
+      if (path === "/v1/flows/review/jobs") {
+        return Response.json({
+          jobs: [{ ...card("212", "blocked", "failed"), cause: past }],
+        });
+      }
+      return new Response("not found", { status: 404 });
+    },
+  });
+  try {
+    const result = await cli(["jobs"], padded);
+    expect(result.code).toBe(0);
+    expect(result.out.trim()).toBe("212 blocked failed 1h 05m");
+  } finally {
+    only.stop(true);
+    rmSync(padded, { force: true });
+  }
+});
+
 test("a missing job exits 1", async () => {
   const result = await cli(["show", "review/aivara-se/dispatch/999"]);
   expect(result.code).toBe(1);

@@ -1,0 +1,49 @@
+version: 2
+
+# `dispatch` carries three kinds of dependency: the Go module at the root, the
+# `bun` workspace at the root, and the Vite app under `web/`. The root
+# `bun.lock` covers `web` through the workspace, so the `bun` entry stays at `/`
+# and lists `web` explicitly — a second entry at `/web` would read a
+# `package.json` with no lockfile beside it, which is the failure recorded in
+# aivara-se/.github#40.
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Stockholm
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Stockholm
+    open-pull-requests-limit: 5
+    groups:
+      svelte:
+        patterns:
+          - svelte
+          - "@sveltejs/*"
+      tooling:
+        patterns:
+          - typescript
+          - vite
+          - svelte-check
+          - "@types/*"
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: ci

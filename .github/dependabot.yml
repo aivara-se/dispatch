@@ -46,6 +46,23 @@ updates:
       - dependency-name: typescript
         update-types:
           - version-update:semver-major
+      # SvelteKit's next major is a migration, not a bump. Kit 3 imports
+      # `parseSync` from vite, which this app's `^5.4.0` does not export, so
+      # the `svelte` group that carries it is unmergeable even when its other
+      # members are fine (`dispatch#231`). Majors arrive as their own pull
+      # request, where they can be read as a migration.
+      - dependency-name: "@sveltejs/kit"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "@sveltejs/adapter-node"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "@sveltejs/vite-plugin-svelte"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: svelte
+        update-types:
+          - version-update:semver-major
     commit-message:
       prefix: chore
 

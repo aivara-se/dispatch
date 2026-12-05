@@ -2,45 +2,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { age } from "../web/src/lib/age";
-
-type JobCard = {
-  flow: string;
-  owner: string;
-  repo: string;
-  key: string;
-  ref: string;
-  title: string;
-  state: string;
-  verdict: string;
-  cause: string;
-  alert: string | null;
-  link: string;
-};
-
-type Action = {
-  type: string;
-  output: string | null;
-  exit: number | null;
-  skipped?: boolean;
-  agent?: string;
-  text?: string;
-  path?: string;
-  args?: string[];
-  name?: string;
-  value?: string;
-};
-
-type Task = {
-  n: number;
-  short: string;
-  at: string;
-  actions: Action[];
-  pc: unknown;
-  evidence: unknown;
-  tools: unknown;
-};
-
-type Job = JobCard & { tasks: Task[] };
+import type { Card, Job } from "../web/src/lib/types";
 
 const usage = `usage: dispatch <command> [--socket <path>]
 
@@ -105,7 +67,7 @@ async function jobs(args: string[]): Promise<void> {
         (item) => item.name,
       );
   for (const name of names) {
-    const body = await read<{ jobs: JobCard[] }>(
+    const body = await read<{ jobs: Card[] }>(
       `/v1/flows/${encodeURIComponent(name)}/jobs`,
     );
     for (const job of body.jobs) {

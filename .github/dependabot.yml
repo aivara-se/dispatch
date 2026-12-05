@@ -33,10 +33,19 @@ updates:
           - "@sveltejs/*"
       tooling:
         patterns:
-          - typescript
           - vite
           - svelte-check
           - "@types/*"
+    # `typescript` stays out of every group on purpose. Its 7.0 release ships no
+    # JavaScript compiler API -- `require("typescript")` exposes only `version`
+    # and `versionMajorMinor`, with no `sys` and no `readConfigFile` -- and
+    # SvelteKit's checker needs both, failing by name with
+    # `typescript_compiler_api_missing`. A grouped patch that carries it makes
+    # the whole group unmergeable. It arrives as its own pull request instead.
+    ignore:
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     commit-message:
       prefix: chore
 

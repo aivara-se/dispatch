@@ -26,7 +26,19 @@ jobs:
       contents: read
     steps:
       - name: Require the organisation jobs
-        if: needs.validate-agents.result != 'success' || needs.validate-docs.result != 'success' || needs.validate-config.result != 'success'
+        # `skipped` is not `failed`. `validate-config` skips its own steps when
+        # ORG_READ_TOKEN is absent, which is always the case on a
+        # Dependabot-triggered run because GitHub does not give Actions secrets
+        # to those. Failing here for a check that never ran made every
+        # Dependabot pull request unmergeable (aivara-se/dispatch#233). A job
+        # that failed still fails this step.
+        if: >-
+          needs.validate-agents.result == 'failure' ||
+          needs.validate-docs.result == 'failure' ||
+          needs.validate-config.result == 'failure' ||
+          needs.validate-agents.result == 'cancelled' ||
+          needs.validate-docs.result == 'cancelled' ||
+          needs.validate-config.result == 'cancelled'
         run: exit 1
 
       - uses: actions/checkout@v7

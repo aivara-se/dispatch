@@ -1,5 +1,5 @@
-import type { Flow } from "$lib/types";
-import { get } from "$lib/server/record";
+import type { Flow } from "#lib/types.js";
+import { get } from "#lib/server/record.js";
 
 export async function load() {
   const { flows } = await get<{ flows: { name: string; jobs: number }[] }>(

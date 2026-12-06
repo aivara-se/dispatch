@@ -1,6 +1,6 @@
 import { json } from "@sveltejs/kit";
-import type { Card } from "$lib/types";
-import { get, NotFound } from "$lib/server/record";
+import type { Card } from "#lib/types.js";
+import { get, NotFound } from "#lib/server/record.js";
 
 // The live jobs on one pull request, across every flow, for a session that
 // cannot reach the socket. It answers the question a second writer asks before

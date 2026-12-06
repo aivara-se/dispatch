@@ -1,5 +1,5 @@
 import { redirect } from "@sveltejs/kit";
-import { get } from "$lib/server/record";
+import { get } from "#lib/server/record.js";
 
 export async function load() {
   const { flows } = await get<{ flows: { name: string }[] }>("/v1/flows");

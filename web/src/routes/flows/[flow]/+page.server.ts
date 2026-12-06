@@ -1,7 +1,7 @@
 import { error, redirect } from "@sveltejs/kit";
-import type { Card } from "$lib/types";
-import { jobHref } from "$lib/href";
-import { get, NotFound } from "$lib/server/record";
+import type { Card } from "#lib/types.js";
+import { jobHref } from "#lib/href.js";
+import { get, NotFound } from "#lib/server/record.js";
 
 export async function load({ params }) {
   let jobs: Card[] = [];

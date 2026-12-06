@@ -1,13 +1,13 @@
 <script lang="ts">
   import "../app.css";
-  import { page } from "$app/stores";
+  import { page } from "$app/state";
   import { invalidateAll } from "$app/navigation";
   import { onMount } from "svelte";
-  import { age } from "$lib/age";
-  import { emptyLine } from "$lib/empty";
-  import { jobHref } from "$lib/href";
-  import Icon from "$lib/Icon.svelte";
-  import type { Card } from "$lib/types";
+  import { age } from "#lib/age.js";
+  import { emptyLine } from "#lib/empty.js";
+  import { jobHref } from "#lib/href.js";
+  import Icon from "#lib/Icon.svelte";
+  import type { Card } from "#lib/types.js";
 
   let { data, children } = $props();
 
@@ -102,7 +102,7 @@
           {#each group.jobs as job}
             <a
               class="item"
-              aria-current={$page.url.pathname === jobHref(job)
+              aria-current={page.url.pathname === jobHref(job)
                 ? "true"
                 : undefined}
               href={jobHref(job)}

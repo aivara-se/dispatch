@@ -1,5 +1,5 @@
 import { Readable } from "node:stream";
-import { stream } from "$lib/server/record";
+import { stream } from "#lib/server/record.js";
 
 export async function GET() {
   const upstream = await stream("/v1/stream");

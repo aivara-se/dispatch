@@ -1,6 +1,6 @@
 import { error } from "@sveltejs/kit";
-import type { Job } from "$lib/types";
-import { get, NotFound } from "$lib/server/record";
+import type { Job } from "#lib/types.js";
+import { get, NotFound } from "#lib/server/record.js";
 
 export async function load({ params }) {
   const { flow, owner, repo, key } = params;

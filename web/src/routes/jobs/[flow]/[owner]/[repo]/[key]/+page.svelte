@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { age, hhmm } from "$lib/age";
-  import Icon from "$lib/Icon.svelte";
-  import type { Action, Task } from "$lib/types";
-  import { pick } from "$lib/selection";
-  import { toolCalls } from "$lib/tools";
+  import { age, hhmm } from "#lib/age.js";
+  import Icon from "#lib/Icon.svelte";
+  import type { Action, Task } from "#lib/types.js";
+  import { pick } from "#lib/selection.js";
+  import { toolCalls } from "#lib/tools.js";
 
   let { data } = $props();
 

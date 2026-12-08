@@ -393,24 +393,36 @@ func (s *Store) actions(ctx context.Context, taskID int64) ([]Action, error) {
 	return actions, rows.Err()
 }
 
-func (s *Store) queryJob(ctx context.Context, query string, args ...any) (*Job, error) {
+// scanJob reads one row of jobFields into a Job. It takes the scan method
+// rather than a *sql.Row or a *sql.Rows because that is all the two callers
+// below share, and it is the one place the sixteen columns and the two
+// time parsers live: a column added to jobFields is scanned once.
+func scanJob(scan func(dest ...any) error) (Job, error) {
 	var job Job
 	var alert sql.NullString
 	var created, updated string
-	err := s.db.QueryRowContext(ctx, query, args...).Scan(
+	if err := scan(
 		&job.ID, &job.Flow, &job.Owner, &job.Repo, &job.Number, &job.Key, &job.Agent,
-		&job.Title, &job.Link, &alert, &job.Task, &job.TaskID, &job.State, &job.Verdict, &created, &updated)
+		&job.Title, &job.Link, &alert, &job.Task, &job.TaskID, &job.State, &job.Verdict, &created, &updated); err != nil {
+		return Job{}, err
+	}
+	job.Alert = alert.String
+	var err error
+	if job.CreatedAt, err = time.Parse(time.RFC3339Nano, created); err != nil {
+		return Job{}, err
+	}
+	if job.UpdatedAt, err = time.Parse(time.RFC3339Nano, updated); err != nil {
+		return Job{}, err
+	}
+	return job, nil
+}
+
+func (s *Store) queryJob(ctx context.Context, query string, args ...any) (*Job, error) {
+	job, err := scanJob(s.db.QueryRowContext(ctx, query, args...).Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
 	if err != nil {
-		return nil, err
-	}
-	job.Alert = alert.String
-	if job.CreatedAt, err = time.Parse(time.RFC3339Nano, created); err != nil {
-		return nil, err
-	}
-	if job.UpdatedAt, err = time.Parse(time.RFC3339Nano, updated); err != nil {
 		return nil, err
 	}
 	return &job, nil
@@ -419,20 +431,8 @@ func (s *Store) queryJob(ctx context.Context, query string, args ...any) (*Job, 
 func scanJobs(rows *sql.Rows) ([]Job, error) {
 	var jobs []Job
 	for rows.Next() {
-		var job Job
-		var alert sql.NullString
-		var created, updated string
-		if err := rows.Scan(
-			&job.ID, &job.Flow, &job.Owner, &job.Repo, &job.Number, &job.Key, &job.Agent,
-			&job.Title, &job.Link, &alert, &job.Task, &job.TaskID, &job.State, &job.Verdict, &created, &updated); err != nil {
-			return nil, err
-		}
-		job.Alert = alert.String
-		var err error
-		if job.CreatedAt, err = time.Parse(time.RFC3339Nano, created); err != nil {
-			return nil, err
-		}
-		if job.UpdatedAt, err = time.Parse(time.RFC3339Nano, updated); err != nil {
+		job, err := scanJob(rows.Scan)
+		if err != nil {
 			return nil, err
 		}
 		jobs = append(jobs, job)
